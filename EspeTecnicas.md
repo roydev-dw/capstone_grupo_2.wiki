@@ -1,76 +1,36 @@
-# 💻 Guía Técnica y de Desarrollo
+﻿# Guia Tecnica y de Desarrollo
 
-## 🏗️ Arquitectura del Proyecto
+![Entorno](https://img.shields.io/badge/node-18%2B-333?style=flat-square) ![Build](https://img.shields.io/badge/build-vite-ffb347?style=flat-square) ![CI](https://img.shields.io/badge/lint-eslint-7b8c5b?style=flat-square)
 
-La estructura de carpetas sigue una organización modular basada en funcionalidades y capas de abstracción.
+> Referencia rapida para estructura, patrones y comandos de desarrollo.
 
-```
+## Arquitectura del proyecto
+```text
 src/
-├── assets/         # Imágenes y recursos estáticos
-├── components/     # Componentes reutilizables (Botones, Modales, Cards)
-├── hooks/          # Custom Hooks (Lógica de estado reutilizable)
-├── pages/          # Vistas principales (Rutas)
-│   ├── Administrador.jsx
-│   ├── Vendedor.jsx
-│   └── ...
-├── routes/         # Configuración de rutas y protección
-│   ├── RutaProtegida.jsx
-│   └── ...
-├── styles/         # Archivos CSS adicionales
-├── utils/          # Lógica de negocio y acceso a datos
-│   ├── api.js      # Comunicación con Backend
-│   ├── db.js       # Configuración de Dexie
-│   ├── repo*.js    # Repositorios de datos
-│   └── syncManager.js
-├── App.jsx         # Componente raíz
-└── main.jsx        # Punto de entrada
+  components/        # UI reutilizable (atomic design)
+  pages/             # Vistas por rol y ruta
+  hooks/             # Estado y efectos compartidos
+  utils/             # Repositorios, clientes API y helpers
+    syncManager.js
+    offlineQueue.js
+  assets/            # Imagenes y estilos globales
 ```
 
-## 📐 Patrones de Diseño
+## Patrones de diseno
+- **Repositorio**: los componentes piden datos a repos y no tocan Dexie ni fetch directo.
+- **Custom hooks**: encapsulan sesion, formularios y efectos de red.
+- **Rutas protegidas**: middleware de UI que valida rol antes de renderizar.
 
-### Repository Pattern
-Para desacoplar la vista de la base de datos, utilizamos el patrón Repositorio en `src/utils/`.
-*   **Objetivo**: Que los componentes no llamen directamente a `db.table('productos').add(...)`.
-*   **Implementación**: `repoProductos.js` expone funciones como `crearProducto(data)` o `obtenerProductos()`. Esto permite cambiar la implementación de persistencia (e.g., de Dexie a LocalStorage o API directa) sin tocar los componentes de React.
-
-### Custom Hooks
-Encapsulamos lógica compleja en hooks para mantener los componentes limpios.
-*   Ejemplo: `useCurrentUser` para obtener el usuario autenticado en cualquier parte de la app.
-
----
-
-## 📡 API y Comunicación
-
-El archivo `src/utils/api.js` centraliza las llamadas HTTP al servidor backend.
-*   **Axios/Fetch**: Se utiliza para enviar datos sincronizados.
-*   **Manejo de Errores**: Interceptores para gestionar tokens expirados o errores de red.
-
----
-
-## 🛠️ Guía de Desarrollo
-
-### Requisitos Previos
-*   Node.js (v18 o superior recomendado)
-*   NPM o Bun
-
-### Instalación
+## Comandos de desarrollo
 ```bash
-# Clonar el repositorio
-git clone <url-repo>
-
-# Instalar dependencias
 npm install
+npm run dev         # servidor con HMR
+npm run build       # build optimizado en dist/
+npm run lint        # reglas de estilo y calidad
 ```
 
-### Scripts Disponibles
-
-| Comando | Descripción |
-| :--- | :--- |
-| `npm run dev` | Inicia el servidor de desarrollo con HMR. |
-| `npm run build` | Compila la aplicación para producción. |
-| `npm run preview` | Vista previa local del build de producción. |
-| `npm run lint` | Ejecuta ESLint para verificar calidad de código. |
-| `npm run docs` | Genera documentación JSDoc en la carpeta `docs/`. |
-
-### Despliegue
-El proyecto es una SPA (Single Page Application). El comando `npm run build` genera una carpeta `dist/` con archivos estáticos listos para ser servidos por Nginx, Vercel, Netlify, etc.
+## Checklist antes de desplegar
+- [ ] `npm run build` sin errores y artefactos en `dist/`.
+- [ ] Variables de entorno para produccion definidas.
+- [ ] Redireccion de rutas al `index.html` configurada en el servidor.
+- [ ] Verificado modo offline y reintento de sincronizacion en entorno de staging.
